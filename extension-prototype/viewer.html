@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Extension Prototype Viewer</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0"
+    />
+    <link rel="stylesheet" href="./viewer.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="panel code-panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Prototype</p>
+            <h1>Captured Page</h1>
+          </div>
+          <div class="toolbar-actions">
+            <button id="reloadBtn" class="icon-button" type="button" title="Reload snapshot">
+              <span class="material-symbols-outlined">refresh</span>
+            </button>
+            <button id="exportBtn" class="icon-button" type="button" title="Export zip">
+              <span class="material-symbols-outlined">download</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tab-row">
+          <button class="tab is-active" data-tab="html" type="button">HTML</button>
+          <button class="tab" data-tab="css" type="button">CSS</button>
+          <button class="tab" data-tab="js" type="button">JS</button>
+        </div>
+
+        <div class="editor-wrap">
+          <textarea id="htmlEditor" class="code-editor is-active" spellcheck="false"></textarea>
+          <textarea id="cssEditor" class="code-editor" spellcheck="false"></textarea>
+          <textarea id="jsEditor" class="code-editor" spellcheck="false"></textarea>
+        </div>
+      </aside>
+
+      <main class="panel preview-panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Preview</p>
+            <h2 id="pageTitle">Waiting for capture</h2>
+          </div>
+          <a id="pageUrl" class="page-link" href="#" target="_blank" rel="noreferrer">Open source page</a>
+        </div>
+
+        <div class="preview-frame-wrap">
+          <iframe id="previewFrame" title="Captured page preview"></iframe>
+        </div>
+      </main>
+
+      <aside class="panel inspector-panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Inspector</p>
+            <h2>Properties</h2>
+          </div>
+        </div>
+
+        <div class="inspector-scroll">
+          <p id="inspectorHint" class="hint">Click an element in the preview to edit it here.</p>
+
+          <section class="inspector-card">
+            <div class="section-head">
+              <span>Content</span>
+            </div>
+            <div class="grid two-col">
+              <label class="field">
+                <span>Tag</span>
+                <input id="propTag" type="text" disabled />
+              </label>
+              <label class="field">
+                <span>Text</span>
+                <input id="propText" type="text" />
+              </label>
+              <label class="field">
+                <span>Placeholder</span>
+                <input id="propPlaceholder" type="text" />
+              </label>
+              <label class="field">
+                <span>Font size</span>
+                <input id="propFontSize" type="number" min="8" />
+              </label>
+            </div>
+          </section>
+
+          <section class="inspector-card">
+            <div class="section-head">
+              <span>Style</span>
+            </div>
+            <div class="grid two-col">
+              <label class="field">
+                <span>Background</span>
+                <div class="color-field">
+                  <button id="propBackgroundSwatch" class="color-swatch" type="button" aria-label="Edit background color"></button>
+                  <input id="propBackground" type="color" hidden />
+                  <input id="propBackgroundHex" type="text" placeholder="#FFFFFF" spellcheck="false" />
+                </div>
+              </label>
+              <label class="field">
+                <span>Text color</span>
+                <div class="color-field">
+                  <button id="propColorSwatch" class="color-swatch" type="button" aria-label="Edit text color"></button>
+                  <input id="propColor" type="color" hidden />
+                  <input id="propColorHex" type="text" placeholder="#111827" spellcheck="false" />
+                </div>
+              </label>
+              <label class="field">
+                <span>Border color</span>
+                <div class="color-field">
+                  <button id="propBorderColorSwatch" class="color-swatch" type="button" aria-label="Edit border color"></button>
+                  <input id="propBorderColor" type="color" hidden />
+                  <input id="propBorderColorHex" type="text" placeholder="#D1D5DB" spellcheck="false" />
+                </div>
+              </label>
+              <label class="field">
+                <span>Border width</span>
+                <input id="propBorderWidth" type="number" min="0" />
+              </label>
+              <label class="field">
+                <span>Radius</span>
+                <input id="propRadius" type="number" min="0" />
+              </label>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <div id="colorPopover" class="color-popover" hidden>
+      <div id="colorSaturation" class="color-saturation" aria-label="Saturation and brightness area">
+        <div id="colorSaturationHandle" class="color-saturation-handle"></div>
+      </div>
+      <div class="color-slider-row">
+        <input id="colorHue" class="color-range color-hue" type="range" min="0" max="360" value="0" />
+      </div>
+      <div class="color-slider-row">
+        <input id="colorAlpha" class="color-range color-alpha" type="range" min="0" max="100" value="100" />
+      </div>
+      <div class="color-input-row">
+        <select id="colorMode">
+          <option value="hsb">HSB</option>
+        </select>
+        <input id="colorHueInput" type="number" min="0" max="360" />
+        <input id="colorSaturationInput" type="number" min="0" max="100" />
+        <input id="colorBrightnessInput" type="number" min="0" max="100" />
+        <input id="colorAlphaInput" type="number" min="0" max="100" />
+      </div>
+    </div>
+
+    <script src="./viewer.js"></script>
+  </body>
+</html>

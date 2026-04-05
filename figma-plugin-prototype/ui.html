@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTML Builder Import Prototype</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7fb;
+        --panel: rgba(255, 255, 255, 0.92);
+        --panel-strong: #ffffff;
+        --border: rgba(148, 163, 184, 0.28);
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #2563eb;
+        --accent-soft: rgba(37, 99, 235, 0.12);
+        --danger: #dc2626;
+        --shadow: 0 20px 48px rgba(15, 23, 42, 0.12);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 26rem),
+          linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+        color: var(--text);
+      }
+
+      .shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: 16px;
+        padding: 18px;
+      }
+
+      .hero,
+      .panel {
+        background: var(--panel);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        padding: 18px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.2;
+      }
+
+      .hero p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 16px;
+        min-height: 0;
+      }
+
+      .panel {
+        padding: 16px;
+        display: grid;
+        gap: 14px;
+        min-height: 0;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .panel-head h2 {
+        margin: 0;
+        font-size: 14px;
+      }
+
+      .badge {
+        font-size: 11px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .dropzone {
+        border: 1px dashed rgba(37, 99, 235, 0.4);
+        background: rgba(255, 255, 255, 0.78);
+        border-radius: 16px;
+        padding: 18px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .dropzone.dragging {
+        border-color: var(--accent);
+        background: rgba(37, 99, 235, 0.08);
+      }
+
+      .dropzone strong {
+        font-size: 13px;
+      }
+
+      .dropzone p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .button,
+      .button-secondary,
+      .button-danger,
+      .file-input-label {
+        appearance: none;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
+      }
+
+      .button {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #fff;
+        box-shadow: 0 12px 28px rgba(37, 99, 235, 0.24);
+      }
+
+      .button-secondary,
+      .file-input-label {
+        background: #fff;
+        color: var(--text);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+      }
+
+      .button-danger {
+        background: rgba(220, 38, 38, 0.1);
+        color: var(--danger);
+      }
+
+      .button:hover,
+      .button-secondary:hover,
+      .button-danger:hover,
+      .file-input-label:hover {
+        transform: translateY(-1px);
+      }
+
+      #htmlFileInput {
+        display: none;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 320px;
+        resize: vertical;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: var(--panel-strong);
+        color: var(--text);
+        border-radius: 16px;
+        padding: 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      textarea:focus,
+      input:focus {
+        outline: 2px solid rgba(37, 99, 235, 0.18);
+        border-color: rgba(37, 99, 235, 0.4);
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .hint-text {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .field input {
+        width: 100%;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: var(--panel-strong);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 12px;
+      }
+
+      .preview-shell {
+        position: relative;
+        min-height: 0;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 12px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .stat {
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        padding: 12px;
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 18px;
+        margin-top: 4px;
+      }
+
+      .stat span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .preview-card {
+        min-height: 0;
+        border-radius: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: rgba(255, 255, 255, 0.94);
+        overflow: hidden;
+        display: grid;
+      }
+
+      #previewFrame {
+        width: 100%;
+        height: 100%;
+        min-height: 360px;
+        border: 0;
+        background: #fff;
+      }
+
+      .statusbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .status {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      .status.success {
+        color: #15803d;
+      }
+
+      @media (max-width: 900px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <p class="eyebrow">Figma Plugin Prototype</p>
+        <h1>Import Standalone HTML Into Figma</h1>
+        <p>
+          Paste the exported standalone HTML from HTML Builder, or upload the file directly. The plugin will render it,
+          extract visible blocks, and create a Figma frame that approximates the layout as editable layers.
+        </p>
+      </section>
+
+      <section class="workspace">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Source</h2>
+            <span class="badge" id="sourceBadge">No file loaded</span>
+          </div>
+
+          <div id="dropzone" class="dropzone">
+            <strong>Drop a standalone HTML file here</strong>
+            <p>You can also browse for a file or paste HTML directly below.</p>
+            <div class="controls">
+              <label class="file-input-label" for="htmlFileInput">Choose HTML File</label>
+              <input id="htmlFileInput" type="file" accept=".html,.htm,text/html" />
+              <button id="loadSampleBtn" class="button-secondary" type="button">Load Sample</button>
+              <button id="clearBtn" class="button-danger" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <label class="field">
+              <span>Frame name</span>
+              <input id="titleInput" type="text" value="Imported HTML Design" />
+            </label>
+            <label class="field">
+              <span>Target frame width</span>
+              <input id="frameWidthInput" type="number" min="320" step="1" value="1440" />
+            </label>
+            <label class="field">
+              <span>Base URL (optional)</span>
+              <input id="baseUrlInput" type="text" placeholder="https://example.com/" />
+            </label>
+          </div>
+
+          <p class="hint-text">
+            Responsive pages will be measured at this width before import. Change it to match desktop, tablet, or mobile layouts.
+          </p>
+
+          <textarea id="htmlInput" placeholder="Paste standalone HTML here..."></textarea>
+        </div>
+
+        <div class="panel preview-shell">
+          <div class="panel-head">
+            <h2>Preview</h2>
+            <span class="badge" id="previewBadge">Ready</span>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <span>Frame size</span>
+              <strong id="frameSizeStat">0 × 0</strong>
+            </div>
+            <div class="stat">
+              <span>Imported layers</span>
+              <strong id="layerCountStat">0</strong>
+            </div>
+            <div class="stat">
+              <span>Visible text blocks</span>
+              <strong id="textCountStat">0</strong>
+            </div>
+          </div>
+
+          <div class="preview-card">
+            <iframe id="previewFrame" title="HTML preview sandbox"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <div class="statusbar">
+        <p id="statusMessage" class="status">Load or paste standalone HTML, then import it into the current Figma page.</p>
+        <div class="controls">
+          <button id="previewBtn" class="button-secondary" type="button">Refresh Preview</button>
+          <button id="importBtn" class="button" type="button">Import Into Figma</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const htmlInput = document.getElementById("htmlInput");
+      const htmlFileInput = document.getElementById("htmlFileInput");
+      const loadSampleBtn = document.getElementById("loadSampleBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const previewBtn = document.getElementById("previewBtn");
+      const importBtn = document.getElementById("importBtn");
+      const titleInput = document.getElementById("titleInput");
+      const frameWidthInput = document.getElementById("frameWidthInput");
+      const baseUrlInput = document.getElementById("baseUrlInput");
+      const previewFrame = document.getElementById("previewFrame");
+      const dropzone = document.getElementById("dropzone");
+      const sourceBadge = document.getElementById("sourceBadge");
+      const previewBadge = document.getElementById("previewBadge");
+      const statusMessage = document.getElementById("statusMessage");
+      const frameSizeStat = document.getElementById("frameSizeStat");
+      const layerCountStat = document.getElementById("layerCountStat");
+      const textCountStat = document.getElementById("textCountStat");
+
+      let latestModel = null;
+
+      htmlInput.addEventListener("input", debounce(refreshPreview, 200));
+      frameWidthInput.addEventListener("input", debounce(refreshPreview, 200));
+      htmlFileInput.addEventListener("change", onFileChange);
+      loadSampleBtn.addEventListener("click", loadSampleHtml);
+      clearBtn.addEventListener("click", clearInput);
+      previewBtn.addEventListener("click", refreshPreview);
+      importBtn.addEventListener("click", importIntoFigma);
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          dropzone.classList.add("dragging");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          if (eventName === "drop") {
+            const file = event.dataTransfer?.files?.[0];
+            if (file) readHtmlFile(file);
+          }
+          dropzone.classList.remove("dragging");
+        });
+      });
+
+      window.onmessage = (event) => {
+        const message = event.data.pluginMessage;
+        if (!message) return;
+        if (message.type === "import-complete") {
+          setStatus(`Imported ${message.count} layers into "${message.frameName}".`, "success");
+        }
+        if (message.type === "import-error") {
+          setStatus(message.message || "Import failed.", "error");
+        }
+      };
+
+      refreshPreview();
+
+      function onFileChange(event) {
+        const file = event.target.files?.[0];
+        if (file) readHtmlFile(file);
+      }
+
+      function readHtmlFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          htmlInput.value = String(reader.result || "");
+          sourceBadge.textContent = file.name;
+          if (!titleInput.value || titleInput.value === "Imported HTML Design") {
+            titleInput.value = file.name.replace(/\.html?$/i, "") || "Imported HTML Design";
+          }
+          refreshPreview();
+        };
+        reader.readAsText(file);
+      }
+
+      function clearInput() {
+        htmlInput.value = "";
+        htmlFileInput.value = "";
+        sourceBadge.textContent = "No file loaded";
+        latestModel = null;
+        previewFrame.srcdoc = "";
+        frameSizeStat.textContent = "0 × 0";
+        layerCountStat.textContent = "0";
+        textCountStat.textContent = "0";
+        previewBadge.textContent = "Ready";
+        setStatus("Load or paste standalone HTML, then import it into the current Figma page.");
+      }
+
+      function loadSampleHtml() {
+        htmlInput.value = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Prototype Sample</title>
+    <style>
+      body {
+        margin: 0;
+        background: linear-gradient(135deg, #eff6ff, #ffffff);
+        font-family: Inter, Arial, sans-serif;
+        color: #0f172a;
+      }
+      .hero {
+        width: 960px;
+        margin: 48px auto;
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-radius: 28px;
+        padding: 48px;
+        box-shadow: 0 30px 80px rgba(37, 99, 235, 0.12);
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 56px;
+        line-height: 1.05;
+      }
+      p {
+        margin: 0 0 24px;
+        max-width: 620px;
+        font-size: 18px;
+        line-height: 1.6;
+        color: #475569;
+      }
+      .actions {
+        display: flex;
+        gap: 16px;
+      }
+      button {
+        padding: 14px 20px;
+        border-radius: 14px;
+        border: none;
+        background: #2563eb;
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      input {
+        width: 280px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid #cbd5e1;
+        font-size: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="hero">
+      <h1>Import exported HTML into Figma.</h1>
+      <p>This prototype converts a standalone HTML page into a Figma frame with editable text and block layers.</p>
+      <div class="actions">
+        <button>Start Import</button>
+        <input placeholder="Paste a URL or HTML export" />
+      </div>
+    </section>
+  </body>
+</html>`;
+        sourceBadge.textContent = "Sample HTML";
+        titleInput.value = "Prototype Sample";
+        refreshPreview();
+      }
+
+      async function refreshPreview() {
+        const html = htmlInput.value.trim();
+        if (!html) {
+          latestModel = null;
+          previewFrame.srcdoc = "";
+          frameSizeStat.textContent = "0 × 0";
+          layerCountStat.textContent = "0";
+          textCountStat.textContent = "0";
+          previewBadge.textContent = "Ready";
+          return;
+        }
+
+        previewBadge.textContent = "Parsing";
+        setStatus("Rendering preview and measuring visible layout...");
+
+        const model = await buildLayerModel(
+          html,
+          baseUrlInput.value.trim(),
+          titleInput.value.trim(),
+          getTargetFrameWidth()
+        );
+        latestModel = model;
+        previewFrame.srcdoc = model.previewHtml;
+        frameSizeStat.textContent = `${Math.round(model.width)} × ${Math.round(model.height)}`;
+        layerCountStat.textContent = String(model.layers.length);
+        textCountStat.textContent = String(model.layers.filter((layer) => layer.type === "text").length);
+        previewBadge.textContent = "Measured";
+        setStatus(`Found ${model.layers.length} importable layers.`, "success");
+      }
+
+      async function importIntoFigma() {
+        if (!latestModel) {
+          await refreshPreview();
+        }
+
+        if (!latestModel) {
+          setStatus("There is no HTML ready to import yet.", "error");
+          return;
+        }
+
+        previewBadge.textContent = "Importing";
+        setStatus("Creating Figma layers from the measured layout...");
+        parent.postMessage(
+          {
+            pluginMessage: {
+              type: "import-design",
+              payload: {
+                title: titleInput.value.trim() || latestModel.title || "Imported HTML Design",
+                width: latestModel.width,
+                height: latestModel.height,
+                background: latestModel.background,
+                layers: latestModel.layers,
+              },
+            },
+          },
+          "*"
+        );
+      }
+
+      async function buildLayerModel(inputHtml, baseUrl, title, targetWidth) {
+        const doc = sanitizeHtml(inputHtml, baseUrl);
+        const previewHtml = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+        const iframe = document.createElement("iframe");
+        iframe.style.position = "fixed";
+        iframe.style.left = "-99999px";
+        iframe.style.top = "0";
+        iframe.style.width = `${targetWidth}px`;
+        iframe.style.height = "1200px";
+        iframe.style.opacity = "0";
+        iframe.style.pointerEvents = "none";
+        iframe.setAttribute("aria-hidden", "true");
+        document.body.appendChild(iframe);
+
+        try {
+          await new Promise((resolve) => {
+            iframe.onload = () => setTimeout(resolve, 120);
+            iframe.srcdoc = previewHtml;
+          });
+
+          const iframeDoc = iframe.contentDocument;
+          const iframeWindow = iframe.contentWindow;
+          const body = iframeDoc.body;
+          const bodyRect = body.getBoundingClientRect();
+          const measuredWidth = Math.max(
+            1,
+            Math.ceil(Math.max(body.scrollWidth, bodyRect.width, iframeDoc.documentElement.scrollWidth))
+          );
+          const width = Math.max(targetWidth, measuredWidth);
+          const height = Math.max(
+            1,
+            Math.ceil(Math.max(body.scrollHeight, bodyRect.height, iframeDoc.documentElement.scrollHeight))
+          );
+          const background = getBackgroundColor(iframeWindow.getComputedStyle(body).backgroundColor);
+
+          const layers = collectLayers(iframeDoc, iframeWindow, bodyRect);
+          return {
+            title: title || iframeDoc.title || "Imported HTML Design",
+            width,
+            height,
+            background,
+            layers,
+            previewHtml,
+          };
+        } finally {
+          iframe.remove();
+        }
+      }
+
+      function getTargetFrameWidth() {
+        const parsed = Number.parseInt(frameWidthInput.value, 10);
+        if (!Number.isFinite(parsed)) return 1440;
+        return Math.max(320, parsed);
+      }
+
+      function sanitizeHtml(inputHtml, baseUrl) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(inputHtml, "text/html");
+
+        doc.querySelectorAll("script, noscript").forEach((node) => node.remove());
+
+        let head = doc.head;
+        if (!head) {
+          head = doc.createElement("head");
+          doc.documentElement.prepend(head);
+        }
+
+        if (baseUrl) {
+          const existingBase = head.querySelector("base");
+          if (existingBase) {
+            existingBase.setAttribute("href", baseUrl);
+          } else {
+            const base = doc.createElement("base");
+            base.setAttribute("href", baseUrl);
+            head.prepend(base);
+          }
+        }
+
+        return doc;
+      }
+
+      function collectLayers(doc, win, bodyRect) {
+        const elements = Array.from(doc.body.querySelectorAll("*"));
+        const layers = [];
+
+        for (const element of elements) {
+          if (shouldSkipElement(element, win)) continue;
+
+          const layer = buildLayerFromElement(element, win, bodyRect);
+          if (!layer) continue;
+          layers.push(layer);
+        }
+
+        return dedupeLayers(layers).slice(0, 400);
+      }
+
+      function shouldSkipElement(element, win) {
+        const tag = element.tagName.toLowerCase();
+        if (["script", "style", "link", "meta", "head"].includes(tag)) return true;
+        if (element.closest("svg defs")) return true;
+
+        const style = win.getComputedStyle(element);
+        if (style.display === "none" || style.visibility === "hidden") return true;
+        if (Number.parseFloat(style.opacity || "1") === 0) return true;
+
+        const rect = element.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return true;
+
+        const text = getOwnVisibleText(element);
+        const visibleFill = hasVisibleFill(style);
+        const visibleBorder = hasVisibleBorder(style);
+        const meaningful = text || isMediaElement(tag) || isInteractiveElement(tag, element) || visibleFill || visibleBorder;
+        if (!meaningful) return true;
+
+        return false;
+      }
+
+      function buildLayerFromElement(element, win, bodyRect) {
+        const tag = element.tagName.toLowerCase();
+        const style = win.getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        const x = rect.left - bodyRect.left;
+        const y = rect.top - bodyRect.top;
+        const width = rect.width;
+        const height = rect.height;
+
+        const shared = {
+          name: inferLayerName(element, tag),
+          x: round(x),
+          y: round(y),
+          width: round(width),
+          height: round(height),
+          background: getBackgroundColor(style.backgroundColor),
+          borderColor: getBackgroundColor(style.borderTopColor),
+          borderWidth: round(Number.parseFloat(style.borderTopWidth) || 0),
+          borderRadius: round(Number.parseFloat(style.borderTopLeftRadius) || 0),
+          opacity: clamp01(Number.parseFloat(style.opacity || "1")),
+        };
+
+        if (isImageTag(tag)) {
+          return {
+            ...shared,
+            type: "image",
+            src: element.currentSrc || element.getAttribute("src") || "",
+          };
+        }
+
+        if (tag === "button" || element.getAttribute("role") === "button") {
+          return {
+            ...shared,
+            type: "button",
+            text: cleanText(element.innerText || element.textContent || "Button"),
+            color: getBackgroundColor(style.color),
+            fontSize: round(Number.parseFloat(style.fontSize) || 14),
+            fontWeight: style.fontWeight,
+          };
+        }
+
+        if (tag === "input" || tag === "textarea" || tag === "select") {
+          return {
+            ...shared,
+            type: "input",
+            text: element.value || "",
+            placeholder: element.getAttribute("placeholder") || "",
+            color: getBackgroundColor(style.color),
+            fontSize: round(Number.parseFloat(style.fontSize) || 14),
+            fontWeight: style.fontWeight,
+          };
+        }
+
+        const text = getOwnVisibleText(element);
+        if (text) {
+          return {
+            ...shared,
+            type: "text",
+            text,
+            color: getBackgroundColor(style.color),
+            fontSize: round(Number.parseFloat(style.fontSize) || 16),
+            fontWeight: style.fontWeight,
+            textAlign: style.textAlign,
+            background: "transparent",
+            borderWidth: 0,
+          };
+        }
+
+        return {
+          ...shared,
+          type: "shape",
+        };
+      }
+
+      function dedupeLayers(layers) {
+        const filtered = [];
+        for (const layer of layers) {
+          const duplicate = filtered.find((existing) =>
+            existing.type === layer.type &&
+            Math.abs(existing.x - layer.x) < 1 &&
+            Math.abs(existing.y - layer.y) < 1 &&
+            Math.abs(existing.width - layer.width) < 1 &&
+            Math.abs(existing.height - layer.height) < 1 &&
+            ((existing.text || "") === (layer.text || ""))
+          );
+          if (!duplicate) filtered.push(layer);
+        }
+        return filtered;
+      }
+
+      function inferLayerName(element, tag) {
+        if (tag === "img") return element.getAttribute("alt") || "Image";
+        if (tag === "button") return "Button";
+        if (tag === "input" || tag === "textarea" || tag === "select") return "Input";
+        const text = getOwnVisibleText(element);
+        return text ? text.slice(0, 32) : tag.charAt(0).toUpperCase() + tag.slice(1);
+      }
+
+      function getOwnVisibleText(element) {
+        if (["input", "textarea", "select", "img", "svg", "canvas"].includes(element.tagName.toLowerCase())) {
+          return "";
+        }
+
+        const text = Array.from(element.childNodes)
+          .filter((node) => node.nodeType === Node.TEXT_NODE)
+          .map((node) => node.textContent || "")
+          .join(" ");
+
+        return cleanText(text);
+      }
+
+      function cleanText(value) {
+        return String(value || "").replace(/\s+/g, " ").trim();
+      }
+
+      function hasVisibleFill(style) {
+        const background = style.backgroundColor || "";
+        return !isTransparentColor(background);
+      }
+
+      function hasVisibleBorder(style) {
+        const width = Number.parseFloat(style.borderTopWidth || "0");
+        return width > 0 && !isTransparentColor(style.borderTopColor || "");
+      }
+
+      function isTransparentColor(color) {
+        const normalized = String(color || "").replace(/\s+/g, "").toLowerCase();
+        return !normalized || normalized === "transparent" || normalized === "rgba(0,0,0,0)";
+      }
+
+      function getBackgroundColor(color) {
+        const normalized = rgbaToHex(color);
+        return normalized || "transparent";
+      }
+
+      function rgbaToHex(value) {
+        const color = String(value || "").trim();
+        if (!color || color === "transparent") return null;
+        if (color.startsWith("#")) return color.toUpperCase();
+
+        const match = color.match(/rgba?\(([^)]+)\)/i);
+        if (!match) return null;
+
+        const parts = match[1].split(",").map((part) => Number.parseFloat(part.trim()));
+        if (!Number.isFinite(parts[0]) || !Number.isFinite(parts[1]) || !Number.isFinite(parts[2])) return null;
+        if (parts.length > 3 && parts[3] === 0) return null;
+
+        return "#" + parts.slice(0, 3).map((part) => Math.max(0, Math.min(255, Math.round(part))).toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+
+      function isMediaElement(tag) {
+        return ["img", "svg", "canvas", "video"].includes(tag);
+      }
+
+      function isImageTag(tag) {
+        return ["img", "svg", "canvas", "video"].includes(tag);
+      }
+
+      function isInteractiveElement(tag, element) {
+        return ["button", "input", "textarea", "select"].includes(tag) || element.getAttribute("role") === "button";
+      }
+
+      function round(value) {
+        return Math.round((Number(value) || 0) * 100) / 100;
+      }
+
+      function clamp01(value) {
+        return Math.max(0, Math.min(1, Number.isFinite(value) ? value : 1));
+      }
+
+      function setStatus(message, tone = "") {
+        statusMessage.textContent = message;
+        statusMessage.className = `status${tone ? ` ${tone}` : ""}`;
+      }
+
+      function debounce(fn, delay) {
+        let timer = null;
+        return (...args) => {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => fn(...args), delay);
+        };
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "HTML Builder Capture Prototype",
+  "version": "0.1.0",
+  "description": "Prototype Chrome extension for capturing the current page into HTML Builder.",
+  "permissions": ["activeTab", "scripting", "tabs"],
+  "host_permissions": [
+    "http://127.0.0.1:8010/*",
+    "http://localhost:8010/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Capture into HTML Builder"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content-script.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

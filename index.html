@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTML Builder</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <section id="landingScreen" class="landing-screen">
+      <div class="landing-shell">
+        <div class="landing-copy">
+          <p class="eyebrow">HTML Builder</p>
+          <h1>Start with the flow you need</h1>
+          <p class="landing-description">
+            Import a live webpage from a URL, or open a clean 1920 x 1080 frame and build your own layout visually.
+          </p>
+        </div>
+
+        <div class="landing-options">
+          <section class="landing-card">
+            <div class="landing-card-icon">
+              <span class="material-symbols-outlined">language</span>
+            </div>
+            <div class="landing-card-copy">
+              <h2>Import page via URL</h2>
+              <p>Pull a webpage into the editor and convert it into an editable visual project.</p>
+            </div>
+            <form id="landingUrlForm" class="landing-form">
+              <p class="landing-note">Run this app with <code>python3 app_server.py</code> so URL import can fetch the page.</p>
+              <label class="field">
+                <span>Page URL</span>
+                <input
+                  id="landingUrlInput"
+                  type="url"
+                  placeholder="https://example.com"
+                  autocomplete="url"
+                />
+              </label>
+              <button id="landingImportBtn" class="primary-button landing-button" type="submit">
+                <span class="material-symbols-outlined">north_east</span>
+                <span>Import URL</span>
+              </button>
+            </form>
+          </section>
+
+          <section class="landing-card">
+            <div class="landing-card-icon">
+              <span class="material-symbols-outlined">web_asset</span>
+            </div>
+            <div class="landing-card-copy">
+              <h2>Start with a blank page</h2>
+              <p>Open the editor with a clean Full HD frame and start designing from scratch.</p>
+            </div>
+            <button id="startBlankBtn" class="secondary-button landing-button" type="button">
+              <span class="material-symbols-outlined">add_box</span>
+              <span>Create Blank Page</span>
+            </button>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <div class="app-shell" hidden>
+      <aside class="panel code-panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Source</p>
+            <h1>Live code</h1>
+          </div>
+          <div class="header-actions">
+            <div class="workspace-toggle" aria-label="Workspace mode">
+              <button id="visualModeBtn" class="icon-button is-active" type="button" title="Visual first" aria-label="Visual first">
+                <span class="material-symbols-outlined">web_asset</span>
+              </button>
+              <button id="codeModeBtn" class="icon-button" type="button" title="Code first" aria-label="Code first">
+                <span class="material-symbols-outlined">code</span>
+              </button>
+            </div>
+            <span id="syncBadge" class="badge">Synced</span>
+          </div>
+        </div>
+
+        <div class="code-editor-wrap">
+          <div class="project-browser">
+            <div class="project-header">
+              <span>Project files</span>
+              <div class="project-header-actions">
+                <button id="newFileBtn" class="tool-button icon-tool subtle-tool" title="Create empty file" aria-label="Create empty file">
+                  <span class="material-symbols-outlined">note_add</span>
+                </button>
+                <span id="projectSummary">3 files</span>
+              </div>
+            </div>
+            <div id="fileTree" class="file-tree" aria-label="Project files"></div>
+          </div>
+
+          <div class="editor-header">
+            <span id="activeFilePath">index.html</span>
+            <span id="activeFileType" class="badge subtle-badge">HTML</span>
+          </div>
+
+          <textarea
+            id="fileEditor"
+            spellcheck="false"
+            aria-label="Code editor"
+          ></textarea>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-header">
+          <div>
+            <p class="eyebrow">Visual Editor</p>
+            <h2>Design HTML and CSS together</h2>
+          </div>
+
+          <div class="toolbar">
+            <button class="tool-button icon-tool" data-add="box" title="Add box (R)" aria-label="Add box">
+              <span class="material-symbols-outlined">crop_square</span>
+            </button>
+            <button class="tool-button icon-tool" data-add="text" title="Add text (T)" aria-label="Add text">
+              <span class="material-symbols-outlined">title</span>
+            </button>
+            <button class="tool-button icon-tool" data-add="button" title="Add button (B)" aria-label="Add button">
+              <span class="material-symbols-outlined">smart_button</span>
+            </button>
+            <button class="tool-button icon-tool" data-add="input" title="Add input (I)" aria-label="Add input">
+              <span class="material-symbols-outlined">text_fields</span>
+            </button>
+            <div class="toolbar-group">
+              <button id="importBtn" class="tool-button import-button" title="Import HTML, CSS, or JS files" aria-label="Import files">
+                <span class="material-symbols-outlined">upload_file</span>
+                <span>Import Files</span>
+              </button>
+              <button id="importFolderBtn" class="tool-button import-button" title="Import project folder" aria-label="Import folder">
+                <span class="material-symbols-outlined">folder_open</span>
+                <span>Import Folder</span>
+              </button>
+              <button id="importUrlBtn" class="tool-button import-button" title="Import from URL" aria-label="Import from URL">
+                <span class="material-symbols-outlined">language</span>
+                <span>Import URL</span>
+              </button>
+            </div>
+            <button id="previewBtn" class="tool-button icon-tool" title="Open preview (Cmd/Ctrl + Enter)" aria-label="Open preview">
+              <span class="material-symbols-outlined">open_in_new</span>
+            </button>
+            <button id="exportBtn" class="tool-button icon-tool" title="Export project (Cmd/Ctrl + E)" aria-label="Export project">
+              <span class="material-symbols-outlined">download</span>
+            </button>
+          </div>
+        </header>
+        <input id="importInput" type="file" accept=".html,.htm,.css,.js" multiple hidden />
+        <input id="importFolderInput" type="file" multiple webkitdirectory directory hidden />
+
+        <section class="stage-wrap">
+          <div class="stage-meta">
+            <span>Canvas</span>
+            <span id="selectionLabel">No selection</span>
+          </div>
+          <div id="stage" class="stage" aria-label="Visual canvas">
+            <div id="dropHint" class="drop-hint">
+              <span class="material-symbols-outlined">drive_folder_upload</span>
+              <p>Drop HTML, CSS, JS, or a project folder here</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="panel inspector-panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Inspector</p>
+            <h2>Properties</h2>
+          </div>
+        </div>
+
+        <div class="inspector-scroll">
+          <section class="inspector-card">
+            <div id="frameFields" class="grid two-col">
+              <label class="field">
+                <span>Frame width</span>
+                <input id="frameWidth" type="number" min="320" />
+              </label>
+              <label class="field">
+                <span>Frame height</span>
+                <input id="frameHeight" type="number" min="320" />
+              </label>
+            </div>
+          </section>
+
+          <section class="inspector-card">
+            <div class="section-head">
+              <span>Position</span>
+            </div>
+
+            <div class="position-toolbar">
+              <div class="mini-group">
+                <button class="icon-button" data-align="left" title="Align left" aria-label="Align left">
+                  <span class="material-symbols-outlined">format_align_left</span>
+                </button>
+                <button class="icon-button" data-align="center" title="Align horizontal center" aria-label="Align horizontal center">
+                  <span class="material-symbols-outlined">format_align_center</span>
+                </button>
+                <button class="icon-button" data-align="right" title="Align right" aria-label="Align right">
+                  <span class="material-symbols-outlined">format_align_right</span>
+                </button>
+              </div>
+              <div class="mini-group">
+                <button class="icon-button" data-align="top" title="Align top" aria-label="Align top">
+                  <span class="material-symbols-outlined">vertical_align_top</span>
+                </button>
+                <button class="icon-button" data-align="middle" title="Align vertical center" aria-label="Align vertical center">
+                  <span class="material-symbols-outlined">vertical_align_center</span>
+                </button>
+                <button class="icon-button" data-align="bottom" title="Align bottom" aria-label="Align bottom">
+                  <span class="material-symbols-outlined">vertical_align_bottom</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid two-col">
+              <label class="field">
+                <span>X</span>
+                <input id="propX" type="number" />
+              </label>
+              <label class="field">
+                <span>Y</span>
+                <input id="propY" type="number" />
+              </label>
+              <label class="field">
+                <span>Width</span>
+                <input id="propWidth" type="number" min="20" />
+              </label>
+              <label class="field">
+                <span>Height</span>
+                <input id="propHeight" type="number" min="20" />
+              </label>
+            </div>
+          </section>
+
+          <section class="inspector-card">
+            <label class="field">
+              <span>Element type</span>
+              <select id="propType"></select>
+            </label>
+            <label class="field">
+              <span>Label / text</span>
+              <input id="propText" type="text" />
+            </label>
+            <label class="field">
+              <span>Placeholder</span>
+              <input id="propPlaceholder" type="text" />
+            </label>
+          </section>
+
+          <section class="inspector-card">
+            <div class="grid two-col">
+              <label class="field">
+                <span>Background</span>
+                <div class="color-field">
+                  <button id="propBackgroundSwatch" class="color-swatch" type="button" aria-label="Edit background color"></button>
+                  <input id="propBackground" type="color" hidden />
+                  <input id="propBackgroundHex" type="text" placeholder="#FFFFFF" spellcheck="false" />
+                </div>
+              </label>
+              <label class="field">
+                <span>Text color</span>
+                <div class="color-field">
+                  <button id="propColorSwatch" class="color-swatch" type="button" aria-label="Edit text color"></button>
+                  <input id="propColor" type="color" hidden />
+                  <input id="propColorHex" type="text" placeholder="#111827" spellcheck="false" />
+                </div>
+              </label>
+              <label class="field">
+                <span>Border</span>
+                <div class="color-field">
+                  <button id="propBorderColorSwatch" class="color-swatch" type="button" aria-label="Edit border color"></button>
+                  <input id="propBorderColor" type="color" hidden />
+                  <input id="propBorderColorHex" type="text" placeholder="#D1D5DB" spellcheck="false" />
+                </div>
+              </label>
+              <label class="field">
+                <span>Radius</span>
+                <input id="propRadius" type="number" min="0" />
+              </label>
+              <label class="field">
+                <span>Border width</span>
+                <input id="propBorderWidth" type="number" min="0" />
+              </label>
+              <label class="field">
+                <span>Font size</span>
+                <input id="propFontSize" type="number" min="8" />
+              </label>
+            </div>
+          </section>
+
+          <section class="inspector-card actions">
+            <button id="duplicateBtn" class="secondary-button icon-action" title="Duplicate selection">
+              <span class="material-symbols-outlined">content_copy</span>
+            </button>
+            <button id="deleteBtn" class="danger-button icon-action" title="Delete selection">
+              <span class="material-symbols-outlined">delete</span>
+            </button>
+          </section>
+
+          <p id="inspectorHint" class="hint">
+            Select an element on the canvas to edit its properties.
+          </p>
+
+          <section class="inspector-card shortcut-card">
+            <div class="section-head">
+              <span>Shortcuts</span>
+            </div>
+            <p class="shortcut-line"><kbd>R</kbd> Box <kbd>T</kbd> Text <kbd>B</kbd> Button <kbd>I</kbd> Input</p>
+            <p class="shortcut-line"><kbd>Delete</kbd> Remove <kbd>Cmd/Ctrl + D</kbd> Copy</p>
+            <p class="shortcut-line"><kbd>Arrow</kbd> Move <kbd>Shift + Arrow</kbd> 10px</p>
+            <p class="shortcut-line"><kbd>Cmd/Ctrl + Enter</kbd> Preview <kbd>Cmd/Ctrl + E</kbd> Export</p>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <div id="colorPopover" class="color-popover" hidden>
+      <div id="colorSaturation" class="color-saturation" aria-label="Saturation and brightness area">
+        <div id="colorSaturationHandle" class="color-saturation-handle"></div>
+      </div>
+      <div class="color-slider-row">
+        <input id="colorHue" class="color-range color-hue" type="range" min="0" max="360" value="0" />
+      </div>
+      <div class="color-slider-row">
+        <input id="colorAlpha" class="color-range color-alpha" type="range" min="0" max="100" value="100" />
+      </div>
+      <div class="color-input-row">
+        <select id="colorMode">
+          <option value="hsb">HSB</option>
+        </select>
+        <input id="colorHueInput" type="number" min="0" max="360" />
+        <input id="colorSaturationInput" type="number" min="0" max="100" />
+        <input id="colorBrightnessInput" type="number" min="0" max="100" />
+        <input id="colorAlphaInput" type="number" min="0" max="100" />
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

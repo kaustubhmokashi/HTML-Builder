@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTML Builder Capture Prototype</title>
+    <style>
+      body {
+        margin: 0;
+        min-width: 280px;
+        padding: 16px;
+        font-family: Inter, "Segoe UI", sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+
+      p {
+        margin: 0 0 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #475569;
+      }
+
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: #2563eb;
+        color: #ffffff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      #status {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Capture Current Page</h1>
+    <p>This isolated prototype captures the current page and opens it in a separate prototype editor tab.</p>
+    <button id="captureBtn" type="button">Capture Prototype</button>
+    <div id="status">Run `python3 prototype_server.py` in this folder first.</div>
+    <script src="popup.js"></script>
+  </body>
+</html>

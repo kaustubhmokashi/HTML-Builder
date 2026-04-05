@@ -1,0 +1,13 @@
+{
+  "name": "HTML Builder Import Prototype",
+  "id": "html-builder-import-prototype",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "main": "code.js",
+  "ui": "ui.html",
+  "networkAccess": {
+    "allowedDomains": ["*"],
+    "reasoning": "The plugin may need to fetch remote image assets referenced by imported standalone HTML files."
+  }
+}
